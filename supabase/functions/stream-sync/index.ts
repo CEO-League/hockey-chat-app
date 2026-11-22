@@ -6,12 +6,8 @@ import {
   json,
   services,
 } from "../_shared/streamRuntime.ts";
-import {
-  CHANNEL_GRANTS,
-  PRIVATE_TYPE,
-  TEAM_TYPE,
-} from "../_shared/streamPolicy.mjs";
 import { syncTeams } from "../_shared/streamService.mjs";
+import { maintainConfiguration } from "../_shared/streamConfiguration.mjs";
 
 async function sameSecret(actual: string, expected: string) {
   const digest = async (value: string) =>
@@ -54,40 +50,15 @@ Deno.serve(async (req) => {
 
     const body = await bodyOf(req);
 
-    if (body.action === "configure") {
-
-      const { channel_types } =
-        await stream.chat.listChannelTypes();
-
-      for (const name of [PRIVATE_TYPE, TEAM_TYPE]) {
-        const settings = {
-          name,
-          automod: channel_types[name]?.automod ?? "disabled",
-          automod_behavior:
-            channel_types[name]?.automod_behavior ?? "flag",
-          grants: CHANNEL_GRANTS,
-          reactions: true,
-          replies: true,
-          quotes: true,
-          uploads: true,
-          read_events: true,
-          typing_events: true,
-          connect_events: true,
-          search: true,
-          max_message_length: 5000,
-        };
-
-
-        if (channel_types[name]) {
-          await stream.chat.updateChannelType(settings);
-        } else {
-          await stream.chat.createChannelType({
-            ...settings,
-            automod: "disabled",
-            automod_behavior: "flag",
-          });
-        }
-      }
+    if (body.action === "check" || body.action === "configure") {
+      const result = await maintainConfiguration(stream, {
+        repair: body.action === "configure",
+        log: (record: unknown) => console.info(JSON.stringify(record)),
+      });
+      return json(result, result.ok ? 200 : 503);
+    }
+    if (body.action !== undefined && body.action !== "sync") {
+      return json({ error: "Unknown action." }, 400);
     }
 
     // Ignore webhook row payloads; always read authoritative database state.

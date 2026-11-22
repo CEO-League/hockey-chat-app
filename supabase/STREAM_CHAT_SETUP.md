@@ -48,8 +48,9 @@ References:
    stream-chat calls getUser, and the worker validates its own private bearer secret. This also supports asymmetric
    Supabase signing keys. Do not deploy these endpoints without their handler checks.
 4. Call stream-sync once with Authorization: Bearer <STREAM_SYNC_SECRET> and
-   JSON {"action":"configure"}. This creates/configures hockey_private and hockey_team,
-   reconciles team channels, and rejects unauthenticated callers.
+   JSON {"action":"configure"}. This checks hockey_private and hockey_team, repairs
+   only mismatched types, and reads them back to verify the repair. It rejects
+   unauthenticated callers. Then call {"action":"sync"} to reconcile team channels.
    Use a trusted terminal or the Supabase function tester, never frontend code.
 5. Create database webhooks on INSERT/UPDATE/DELETE for team_members, profiles, and
    teams, targeting /functions/v1/stream-sync, using POST and the private bearer
@@ -115,3 +116,41 @@ Before rollout, use two player accounts and one outsider:
 - Change main team, spare preferences, remove a membership, delete a team, and
   verify reconciliation removes obsolete access. Test failed sync and cron recovery.
 - Verify anonymous, expired-session, unlinked, system-account and oversized requests fail.
+
+## Administrative configuration check and repair
+
+After deploying stream-sync, call it from the Supabase function tester or a trusted
+server terminal with POST, Content-Type: application/json, and
+Authorization: Bearer <STREAM_SYNC_SECRET>. Do not use a player's JWT or expose
+this secret to the frontend.
+
+- `{"action":"check"}` is read-only. HTTP 200 and `ok: true` mean both managed
+  channel types match the version-controlled grants and feature settings. Drift
+  returns HTTP 503, `ok: false`, and per-channel `differences`.
+- `{"action":"configure"}` repairs only mismatched types, verifies each with a fresh
+  read, and returns the same report with `repaired: true` for successful repairs.
+  Repeating it against healthy settings performs no writes. A failed read/write or
+  verification returns an error; do not treat it as successful setup. If one type
+  succeeds and the other fails, rerun to finish the remaining repair.
+- `{"action":"sync"}` synchronizes membership only. Existing webhook payloads with
+  no action still synchronize membership. Unknown actions return HTTP 400.
+
+Run check after every deployment or intentional Stream dashboard change; if it
+reports drift, run configure, then check again. Run sync after initial setup.
+The existing every-minute membership cron stays unchanged and never repairs
+configuration. An external deployment/monitoring job may call check and alert on
+non-200 responses; no new recurring job is installed by this change.
+
+The expected feature contract is in functions/_shared/streamConfiguration.mjs;
+the permission allowlist remains in streamPolicy.mjs. Repairs preserve existing
+moderation and other unmanaged settings and Stream's built-in global roles.
+Unexpected non-global role grants are explicitly cleared. Repair attempts and
+verified repairs log channel names and differing settings, never credentials.
+Existing token permission checks continue to fail closed.
+
+This procedure covers these two channel types, not app-wide authentication toggles,
+other channel types, channel-level overrides, or Supabase database grants. Keep
+Stream authentication/permission checks enabled and audit those separately. It
+detects configuration drift when invoked; it does not prevent dashboard changes.
+After deployment, run the player/outsider verification above to confirm live
+messaging, replies, reactions, attachments and access denial still work.
