@@ -5164,3 +5164,103 @@ button {
 
 /* Stream unread badge is visible before the lazy chat stylesheet loads. */
 .hockey-chat-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; padding: 2px 6px; margin-left: 7px; border-radius: 999px; background: var(--blue-600); color: white; font-size: 11px; font-weight: 700; }
+
+/* Team management uses the site's navy and ice-blue palette. */
+.team-management-actions { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.team-management-actions .roster-edit-button { margin-left: auto; }
+.team-management-actions .sponsor-image-editor { flex: 1 1 280px; min-width: 0; }
+.roster-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid transparent; border-radius: 10px; font: inherit; font-weight: 650; line-height: 1.3; cursor: pointer; transition: background .16s ease, box-shadow .16s ease, transform .16s ease, border-color .16s ease; }
+.roster-button svg { flex-shrink: 0; }
+.roster-button--primary { background: linear-gradient(135deg, #247eb5, var(--blue-600)); color: white; border-color: var(--blue-600); box-shadow: 0 3px 8px #1e5f8c24; }
+.roster-button--secondary { background: #e9f4fc; color: #185780; border-color: #b8d8ed; }
+.roster-button--danger { background: #fff1f1; color: #ad2929; border-color: #f4cdcd; }
+.roster-button:focus-visible { outline: 3px solid var(--blue-400); outline-offset: 3px; }
+.roster-button:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+@media (hover: hover) {
+  .roster-button:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 12px #102e4a20; }
+  .roster-button--primary:not(:disabled):hover { background: var(--navy-800); }
+  .roster-button--secondary:not(:disabled):hover { background: #d5eaf9; border-color: var(--blue-400); }
+  .roster-button--danger:not(:disabled):hover { background: #ffe0e0; border-color: #e69a9a; }
+}
+.roster-button:not(:disabled):active { transform: translateY(0); box-shadow: none; }
+.bulk-roster-editor { padding: 0; margin-bottom: 24px; border: 1px solid var(--ice-200); border-radius: 14px; overflow: hidden; background: #f7fbfe; }
+.bulk-roster-heading { display: flex; align-items: center; gap: 14px; padding: 24px 24px 16px; background: linear-gradient(110deg, #e8f3fc, #f7fbfe); }
+.bulk-roster-heading-icon { display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: 12px; background: var(--blue-600); color: white; }
+.bulk-roster-heading h3 { margin: 0 0 5px; color: var(--navy-900); font-size: var(--text-xl); overflow-wrap: anywhere; }
+.bulk-roster-heading p { margin: 0; color: var(--steel-500); }
+.bulk-roster-summary { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 24px 20px; }
+.bulk-roster-summary span { padding: 5px 10px; border-radius: 20px; background: #e2eef7; color: var(--blue-600); font-size: var(--text-sm); font-weight: 600; }
+.bulk-roster-summary .bulk-roster-badge--new { color: var(--green-600); background: var(--green-100); }
+.bulk-roster-summary .bulk-roster-badge--removed { color: var(--red-600); background: var(--red-100); }
+.bulk-roster-editor fieldset { border: 0; padding: 0 24px 24px; min-width: 0; margin: 0; }
+.bulk-roster-legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bulk-roster-rows { display: grid; gap: 14px; }
+.bulk-roster-row { padding: 18px; border: 1px solid var(--ice-200); border-radius: 12px; background: white; box-shadow: 0 2px 5px #102e4a04; }
+.bulk-roster-row:focus-within { border-color: var(--blue-400); }
+.bulk-roster-row--removed { border-color: #f2caca; background: #fff8f8; }
+.bulk-roster-player-heading { display: flex; align-items: center; gap: 10px; }
+.bulk-roster-avatar { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; background: #e8f3fc; color: var(--blue-600); border-radius: 10px; font-weight: 700; }
+.bulk-roster-player-title { flex: 1; min-width: 0; }
+.bulk-roster-player-title strong { display: block; color: var(--navy-900); overflow-wrap: anywhere; }
+.bulk-roster-player-title small { display: block; color: var(--steel-500); margin-top: 2px; }
+.bulk-roster-fields { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(75px, .5fr) minmax(100px, .8fr); gap: 12px; margin-top: 18px; }
+.bulk-roster-fields .form-field { min-width: 0; font-size: var(--text-sm); }
+.bulk-roster-fields input, .bulk-roster-fields select { width: 100%; min-width: 0; min-height: 44px; background: #fbfdff; transition: border-color .16s ease, box-shadow .16s ease; }
+.bulk-roster-fields input:focus, .bulk-roster-fields select:focus { outline: none; border-color: var(--blue-400); box-shadow: 0 0 0 3px #5ea6d726; background: white; }
+.bulk-roster-add { width: 100%; margin-top: 16px; border: 1px dashed #81b8dc; background: #eaf5fd; color: #185780; }
+.bulk-roster-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 18px 24px; border-top: 1px solid var(--ice-200); background: white; }
+.bulk-roster-footer p { margin: 0; color: var(--steel-700); font-size: var(--text-sm); }
+.bulk-roster-footer small { color: var(--steel-500); }
+.bulk-roster-footer-actions { display: flex; gap: 10px; }
+.bulk-roster-error { margin: 0 24px 16px; padding: 12px; border-radius: 8px; background: var(--red-100); color: var(--red-600); }
+.bulk-roster-empty { padding: 20px; text-align: center; color: var(--steel-500); }
+@media (max-width: 1100px) {
+  .bulk-roster-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bulk-roster-field--full_name { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .team-management-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 10px; margin-top: 14px; }
+  .team-management-actions > .roster-button { width: 100%; min-width: 0; margin: 0; padding: 12px 10px; font-size: 13px; text-wrap: balance; }
+  .team-management-actions .roster-edit-button { grid-column: 2; margin-left: 0; }
+  .team-management-actions .sponsor-image-editor { grid-column: 1 / -1; }
+  .team-management-actions .sponsor-form-actions { gap: 10px; }
+  .team-management-actions .sponsor-form-actions button { min-height: 44px; flex: 1 1 100px; }
+  .bulk-roster-editor { border-radius: 12px; }
+  .bulk-roster-heading { padding: 20px 16px 12px; }
+  .bulk-roster-heading-icon { display: none; }
+  .bulk-roster-heading h3 { font-size: 18px; line-height: 1.35; }
+  .bulk-roster-heading p { margin-top: 8px; font-size: 13px; line-height: 1.6; }
+  .bulk-roster-summary { padding: 0 16px 18px; gap: 6px; }
+  .bulk-roster-summary span { font-size: 12px; }
+  .bulk-roster-editor fieldset { padding: 0 10px 18px; }
+  .bulk-roster-rows { gap: 16px; }
+  .bulk-roster-row { padding: 16px 12px; box-shadow: none; }
+  .bulk-roster-player-heading { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; }
+  .bulk-roster-avatar { width: 32px; height: 32px; font-size: 12px; }
+  .bulk-roster-player-title strong { font-size: 14px; line-height: 1.45; }
+  .bulk-roster-player-title small { font-size: 11px; margin-top: 4px; }
+  .bulk-roster-player-heading .roster-button { padding: 10px; gap: 5px; font-size: 12px; box-shadow: none; }
+  .bulk-roster-fields { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 16px 12px; margin-top: 20px; }
+  .bulk-roster-field--full_name, .bulk-roster-field--email, .bulk-roster-field--phone { grid-column: 1 / -1; }
+  .bulk-roster-fields .form-field { gap: 7px; font-size: 12px; }
+  .bulk-roster-fields input, .bulk-roster-fields select { font-size: 16px; min-height: 46px; padding: 10px; }
+  .bulk-roster-add { min-height: 48px; margin-top: 16px; }
+  .bulk-roster-footer { padding: 18px 16px; gap: 16px; }
+  .bulk-roster-footer p { line-height: 1.65; }
+  .bulk-roster-footer-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px; width: 100%; }
+  .bulk-roster-footer-actions button { min-width: 0; min-height: 48px; padding: 12px 10px; }
+  .bulk-roster-error { margin: 0 12px 16px; overflow-wrap: anywhere; }
+}
+@media (max-width: 380px) {
+  .team-management-actions { grid-template-columns: minmax(0, 1fr); }
+  .team-management-actions .roster-edit-button { grid-column: 1; }
+  .bulk-roster-player-heading { grid-template-columns: 32px minmax(0, 1fr); }
+  .bulk-roster-player-heading .roster-button { grid-column: 1 / -1; justify-self: end; margin-top: 4px; }
+  .bulk-roster-fields { grid-template-columns: minmax(0, 1fr); }
+  .bulk-roster-footer-actions { grid-template-columns: minmax(0, 1fr); }
+  .bulk-roster-footer-actions .roster-button--primary { grid-row: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roster-button, .bulk-roster-fields input, .bulk-roster-fields select { transition: none; }
+  .roster-button:not(:disabled):hover { transform: none; }
+}

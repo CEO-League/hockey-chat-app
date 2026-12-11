@@ -47,6 +47,7 @@ import { manageableTeams } from "./utils/rsvpManagement.js";
 import RsvpManagement from "./components/RsvpManagement.jsx";
 import GameLines from "./components/GameLines.jsx";
 import GameReport from "./components/GameReport.jsx";
+import BulkRosterEditor from "./components/BulkRosterEditor.jsx";
 import PastGames from "./components/PastGames.jsx";
 import SavedTab from './components/SavedTab';
 
@@ -1731,7 +1732,9 @@ function App() {
         if (selectedTeam && view === "teams") {
             return (
                 <TeamDetail
-                    team={selectedTeam}
+                    team={teams.find(item => item.id === selectedTeam.id) ?? selectedTeam}
+                    access={access}
+                    onRosterSaved={() => setTeamRevision(value => value + 1)}
                     teams={teams}
                     currentUserId={currentUserId}
                     userRsvp={userRsvp}
@@ -3150,7 +3153,10 @@ function TeamsView({ teams = [], onSelectTeam }) {
     )
 }
 
-function TeamDetail({ team, teams, games, currentUserId, league, userRsvp, onBack, onSelectPlayer, onSponsorImageUpdated }) {
+function TeamDetail({ team, teams, games, currentUserId, league, userRsvp, onBack, onSelectPlayer, onSponsorImageUpdated, access, onRosterSaved }) {
+    const [editingRoster, setEditingRoster] = useState(false);
+    const [rosterNotice, setRosterNotice] = useState("");
+    const canEditRoster = manageableTeams([team], access).length > 0;
 
     const [sponsorFile, setSponsorFile] = useState(null)
     const [sponsorPreviewUrl, setSponsorPreviewUrl] = useState(
@@ -3254,6 +3260,8 @@ function TeamDetail({ team, teams, games, currentUserId, league, userRsvp, onBac
                 <p className="page-subtitle">{roster.length} players</p>
             </header>
 
+            {rosterNotice && <p role="status">{rosterNotice}</p>}
+
             <div className="team-sponsor-section">
                 {team.sponsor_image_url && !isEditingSponsor && (
                     <div className="team-sponsor-banner">
@@ -3264,10 +3272,11 @@ function TeamDetail({ team, teams, games, currentUserId, league, userRsvp, onBac
                     </div>
                 )}
 
+            <div className="team-management-actions">
             {!isEditingSponsor ? (
                 <button
                     type="button"
-                    className="sponsor-edit-button"
+                    className="sponsor-edit-button roster-button roster-button--secondary"
                     onClick={() => setIsEditingSponsor(true)}
                 >
                     {team.sponsor_image_url
@@ -3387,8 +3396,19 @@ function TeamDetail({ team, teams, games, currentUserId, league, userRsvp, onBac
                     </div>
                 </div>
             )}
-        </div> 
+                {canEditRoster && !editingRoster && (
+                    <button type="button" className="sponsor-edit-button roster-edit-button roster-button roster-button--primary"
+                        onClick={() => { setRosterNotice(""); setEditingRoster(true); }}>
+                        <IconClipboardList size={18} aria-hidden="true" /> Bulk edit roster
+                    </button>
+                )}
+            </div>
+        </div>
 
+        {canEditRoster && editingRoster && (
+            <BulkRosterEditor key={team.id} team={team} onClose={() => setEditingRoster(false)}
+                onSaved={() => { setEditingRoster(false); setRosterNotice("Roster changes saved."); onRosterSaved(); }} />
+        )}
 
         <section className="content-card roster-card">
             <header className="content-card-header"><h2>Roster</h2></header>
