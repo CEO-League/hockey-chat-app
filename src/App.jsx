@@ -406,7 +406,7 @@ function GameDetailModal({
                         onClick={() => detailTab !== 'report' && leaveDetails(() => setDetailTab('report'))}>Game Report</button>
                 </div>
                 {detailTab === 'report' ? <div role="tabpanel" id="game-report-panel" aria-labelledby="game-report-tab">
-                    <GameReport game={game} access={access} onDirtyChange={setDetailDirty} onBusyChange={setDetailSaving} onSaved={onReportSaved} />
+                    <GameReport game={game} access={access} initialTeamId={initialTeamId} onDirtyChange={setDetailDirty} onBusyChange={setDetailSaving} onSaved={onReportSaved} />
                 </div> : detailTab === 'lines' ? <div role="tabpanel" id="game-lines-panel" aria-labelledby="game-lines-tab">
                     <GameLines game={game} access={access} initialTeamId={initialTeamId} onDirtyChange={setDetailDirty} onBusyChange={setDetailSaving} />
                 </div> : <div role="tabpanel" id="game-details-panel" aria-labelledby="game-details-tab">
@@ -1808,6 +1808,7 @@ function App() {
             case "schedule":
                 return (
                     <ScheduleView
+                        today={today}
                         access={access}
                         onRsvpSaved={() => setRsvpRevision((value) => value + 1)}
                         requestedDetailGame={scheduleTargetGame}
@@ -2600,6 +2601,7 @@ function TeamCard({ team, games, teams, onSelect, compact = false }) {
 }
 
 function ScheduleView({
+    today,
     access,
     onRsvpSaved,
     requestedDetailGame = null,
@@ -2718,6 +2720,8 @@ function ScheduleView({
             initialTeamId={currentTeamId} onDirtyChange={setMobileLinesDirty} onBusyChange={setMobileLinesSaving} /></div>
     </div>;
 
+    const upcomingGames = filterUpcomingGamesForTeam(games, myTeam?.id, today);
+
     // Desktop version of Schedule - Calendar
 
     const firstDayOfMonth = new Date(year, month, 1);
@@ -2747,13 +2751,13 @@ function ScheduleView({
             <header className="page-header schedule-page-header">
                 <div>
                     <h2>Schedule</h2>
-                    <p className="page-subtitle">{games.length} games · South Suburban Sports Complex</p>
+                    <p className="page-subtitle">{upcomingGames.length} upcoming games · South Suburban Sports Complex</p>
                 </div>
                 <button
                     type="button"
                     className="action-btn action-btn--secondary"
-                    onClick={() => downloadScheduleIcs(games, myTeam?.name)}
-                    disabled={games.length === 0}
+                    onClick={() => downloadScheduleIcs(upcomingGames, myTeam?.name)}
+                    disabled={upcomingGames.length === 0}
                 >
                     Export calendar (.ics)
                 </button>
@@ -2821,7 +2825,7 @@ function ScheduleView({
                 {calendarDays.map((day) => {
                     const dateKey = formatDateKey(day);
 
-                    const dayGames = games.filter(
+                    const dayGames = upcomingGames.filter(
                         (game) => game.game_date === dateKey
                     );
 
@@ -2959,8 +2963,8 @@ function ScheduleView({
     <div className="mobile-schedule">
     <section className="content-card mobile-schedule-list">
         <div className="mobile-schedule-games">
-            {games.length > 0 ? (
-                games.map((game, index) => {
+            {upcomingGames.length > 0 ? (
+                upcomingGames.map((game, index) => {
                     // Get the current user's RSVP for this game
                     const gameRsvp =
                         mobileRsvpsByGame[game.id] ?? "pending";
@@ -2985,7 +2989,7 @@ function ScheduleView({
 
                     // Compare this game to the previous  one so we know
                     // when to display a new month heading
-                    const previousGame = index > 0 ? games[index - 1] : null;
+                    const previousGame = index > 0 ? upcomingGames[index - 1] : null;
 
                     const previousGameDate = previousGame
                         ? new Date(`${previousGame.game_date}T00:00:00`) : null;

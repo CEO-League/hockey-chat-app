@@ -3,11 +3,13 @@ import { supabase } from '../lib/supabaseClient';
 import { manageableTeams } from '../utils/rsvpManagement.js';
 import { emptyGameReport, FINISH_LABELS, reportScoreLabel, validateGameReport } from '../utils/gameReport.js';
 import './gameReport.css';
+import ReportPlayers, { ReportPlayersSummary } from './ReportPlayers.jsx';
 
 function ReportSummary({ report, teams }) {
     return <div className="report-summary">
         <p className="report-score">{reportScoreLabel(report)}</p>
         <p>Home: {teams[0].name} · Away: {teams[1].name}</p>
+        <ReportPlayersSummary players={report.players} teams={teams} />
         <h4>Penalties</h4>
         {report.penalties.length ? <ul className="report-penalty-list">{report.penalties.map((penalty, index) =>
             <li key={index}><strong>{teams.find(team => String(team.id) === penalty.team_id)?.name ?? 'Team'} · {penalty.player}</strong>
@@ -17,7 +19,7 @@ function ReportSummary({ report, teams }) {
     </div>;
 }
 
-export default function GameReport({ game, access, onDirtyChange, onBusyChange, onSaved }) {
+export default function GameReport({ game, access, initialTeamId, onDirtyChange, onBusyChange, onSaved }) {
     const teams = [{ id: game.home_team_id, name: game.home_team_name || 'Home team' },
         { id: game.away_team_id, name: game.away_team_name || 'Away team' }];
     const canEdit = manageableTeams(teams.filter(team => team.id != null), access).length > 0;
@@ -117,6 +119,8 @@ export default function GameReport({ game, access, onDirtyChange, onBusyChange, 
                         {Object.entries(FINISH_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                     </select></label>
                 </div>
+                <ReportPlayers players={draft.players ?? []} teams={teams} initialTeamId={initialTeamId}
+                    onChange={players => update({ ...draft, players })} />
                 <h4>Penalties</h4>
                 <p>Use a player name, jersey number, or Bench. Clock time is optional.</p>
                 {draft.penalties.map((penalty, index) => <fieldset key={index} className="report-penalty">
