@@ -9,6 +9,15 @@ Deno.serve(async (req) => {
   const apiKey = Deno.env.get("RESEND_API_KEY");
   if (!apiKey) return Response.json({ error: "Email service unavailable." }, { status: 503 });
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+  // The weekly cron only queues reminders. The existing worker drains them.
+  let payload;
+  try { payload = JSON.parse((await req.text()) || "{}"); } catch { return Response.json({ error: "Invalid JSON." }, { status: 400 }); }
+  if (payload?.action === "weekly-reminders") {
+    const { data, error } = await db.rpc("enqueue_weekly_game_reminders", { p_sender: Deno.env.get("ADMIN_EMAIL_FROM") ?? "" });
+    if (error) return Response.json({ error: "Could not queue weekly reminders." }, { status: 503 });
+    return Response.json(data, { status: data?.status === "blocked" ? 503 : 200 });
+  }
+  if (payload?.action != null) return Response.json({ error: "Unknown action." }, { status: 400 });
   const deadline = Date.now() + 45000;
   let processed = 0;
   try {
@@ -37,7 +46,7 @@ Deno.serve(async (req) => {
       if (finishError || !finished) throw finishError ?? new Error("Lease lost");
       processed++;
       if (outcome.pause) break;
-      await new Promise((resolve) => setTimeout(resolve, 1100));
+      await new Promise((resolve) => setTimeout(resolve, 2100));
     }
     return Response.json({ processed });
   } catch {

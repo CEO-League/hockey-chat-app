@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { sendAdminEmail, emailRequestId } from "../../lib/adminEmail.js";
+import WeeklyGameReminders from "./WeeklyGameReminders.jsx";
 import { groupEmailRecipients } from "../../utils/emailRecipients.js";
 
 const hasEmail = (profile) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email?.trim() ?? "");
@@ -182,6 +183,7 @@ export default function AdminEmailView({ userId, active }) {
             <h2>Email Members</h2>
             <p className="page-subtitle">Send a message to team captains or choose individual league members.</p>
         </header>
+        <WeeklyGameReminders active={active} />
         {loadError && <p className="form-error" role="alert">{loadError} <button type="button" className="action-btn action-btn--outline" onClick={() => setRevision((n) => n + 1)}>Retry</button></p>}
         <form onSubmit={send} className="admin-email-layout">
             <section className="content-card admin-email-card" aria-labelledby="email-recipients-heading">

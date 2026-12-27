@@ -25,6 +25,16 @@ Deno.serve(async (req) => {
     let payload;
     try { payload = await req.json(); } catch { return json({ error: "Invalid JSON request." }, 400); }
     if (!payload || typeof payload !== "object") return json({ error: "Invalid request." }, 400);
+    if (payload.action === "reminder-status") {
+      const { data, error } = await db.rpc("weekly_game_reminder_status");
+      if (error) return json({ error: "Weekly reminders are unavailable. Check the reminder migration." }, 503);
+      return json(data);
+    }
+    if (payload.action === "reminder-save") {
+      const { data, error } = await db.rpc("save_weekly_game_reminder_settings", { p_settings: payload.settings, p_actor: user.id });
+      if (error) return json({ error: "Could not save. Use a start hour from 0-20, a team gap of 5-180 minutes, and include {{games}} in the message. Only {{team_name}} and {{games}} placeholders are supported." }, 400);
+      return json({ settings: data });
+    }
     if (payload.action === "status") {
       const { data, error } = await db.from("admin_email_batches")
         .select("id, subject, created_at, admin_email_jobs(recipient,status,last_error)")
