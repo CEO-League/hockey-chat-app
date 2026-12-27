@@ -92,3 +92,30 @@ test('failed writes and read-back verification cannot report success', async () 
     assert.equal(f.logs.some(record => record.event === 'chat_configuration_repair_verified'), false);
   }
 });
+
+test('check identifies exact role mismatches without changing permissions', async () => {
+  const f = fixture();
+  f.types[PRIVATE_TYPE].grants.channel_member = f.types[PRIVATE_TYPE].grants.channel_member.filter(g => g !== 'create-message');
+  f.types[PRIVATE_TYPE].grants.user = ['read-channel'];
+  const report = await maintainConfiguration(f.stream);
+  const details = report.channels[0].permissionDetails;
+  assert.deepEqual(details.find(d => d.role === 'user').extra, ['read-channel']);
+  assert.deepEqual(details.find(d => d.role === 'channel_member').missing, ['create-message']);
+  assert.deepEqual(report.channels[0].runtimePermissionDetails, details);
+  assert.deepEqual(f.writes, []);
+});
+
+test('check detects differing permissions returned to token issuance', async () => {
+  const f = fixture();
+  f.stream.chat.getChannelType = async ({ name }) => {
+    const config = structuredClone(f.types[name]);
+    config.grants.user = ['create-channel'];
+    return config;
+  };
+  const report = await maintainConfiguration(f.stream);
+  assert.equal(report.ok, false);
+  assert.deepEqual(report.channels[0].differences, []);
+  assert.deepEqual(report.channels[0].runtimeDifferences, ['permissions']);
+  assert.deepEqual(report.channels[0].runtimePermissionDetails[0].extra, ['create-channel']);
+  assert.deepEqual(f.writes, []);
+});

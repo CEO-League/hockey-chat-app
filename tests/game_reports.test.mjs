@@ -33,6 +33,7 @@ test('reports enforce permissions, validate data, retain immutable history, and 
             insert into team_captains values (1, 100), (2, 103), (3, 104);
         `);
         await db.exec(await readFile(new URL('../supabase/migrations/20261114000000_game_reports.sql', import.meta.url), 'utf8'));
+        await db.exec(await readFile(new URL('../supabase/migrations/20261221000000_game_report_attendance.sql', import.meta.url), 'utf8'));
         const asUser = async (id, role = 'authenticated') => {
             await db.exec('reset role');
             await db.query("select set_config('request.jwt.claim.sub', $1, false)", [id ?? '']);
@@ -80,9 +81,25 @@ test('reports enforce permissions, validate data, retain immutable history, and 
             await assert.rejects(save({ ...report, penalties: [missing] }, 1), /Invalid/);
             await assert.rejects(save({ ...report, penalties: [{ ...report.penalties[0], [key]: null }] }, 1), /Invalid|participating/);
         }
+        const homePlayer = { team_id: '1', profile_id: '100', name: 'Home captain', attended: true, goals: 0, assists: 2, shots: null, saves: null };
+        const awayPlayer = { team_id: '2', profile_id: null, name: 'Away substitute', attended: null, goals: null, assists: null, shots: null, saves: 20 };
+        for (const patch of [{ team_id: '3' }, { name: '' }, { attended: 'yes' }, { goals: -1 }, { goals: 1.5 },
+            { saves: 1000 }, { shots: '2' }, { profile_id: '' }, { extra: 1 }]) {
+            await assert.rejects(save({ ...report, players: [{ ...homePlayer, ...patch }] }, 1), /Invalid|participating/);
+        }
+        for (const key of Object.keys(homePlayer)) {
+            const missing = { ...homePlayer }; delete missing[key];
+            await assert.rejects(save({ ...report, players: [missing] }, 1), /Invalid/);
+        }
+        await assert.rejects(save({ ...report, players: null }, 1), /Invalid/);
+        await assert.rejects(save({ ...report, players: [homePlayer, homePlayer] }, 1), /Duplicate/);
+        await assert.rejects(save({ ...report, players: Array(101).fill(awayPlayer) }, 1), /Too many/);
+        report.players = [homePlayer, awayPlayer];
         await asUser(users.opponent);
         const second = (await save({ ...report, home_score: 4 }, 1)).rows[0].saved;
         assert.equal(second.version, 2);
+        assert.deepEqual(second.report.players, report.players);
+        await assert.rejects(save({ ...report, players: [] }, 1), /Report changed since/);
         assert.equal(second.editor_name, 'Away captain');
         await asUser(users.admin);
         await save({ ...report, notes: 'Corrected by admin.' }, 2);
@@ -92,6 +109,8 @@ test('reports enforce permissions, validate data, retain immutable history, and 
         assert.equal(history.length, 3);
         assert.equal(history[0].report.home_score, 3);
         assert.equal(history[1].report.home_score, 4);
+        assert.equal(history[0].report.players, undefined);
+        assert.deepEqual(history[1].report.players, report.players);
         assert.equal(history[2].report.notes, 'Corrected by admin.');
         assert.equal((await db.query('select version from public.game_reports where game_id = 11')).rows[0].version, 1);
         for (const table of ['game_reports', 'game_report_history']) {

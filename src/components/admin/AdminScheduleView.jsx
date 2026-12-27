@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { downloadScheduleIcs } from "../../utils/calendarExport.js";
+import { downloadScheduleCsv } from "../../utils/scheduleCsv.js";
 import { formatGameDate, formatGameTime, gameEndTime } from "../../utils/scheduleHelpers";
 
 const EMPTY_FORM = {
@@ -147,14 +148,20 @@ export default function AdminScheduleView() {
                     <p className="page-subtitle">{games.length} games</p>
                 </div>
                 <div className="admin-schedule-actions">
-                    <button
-                        type="button"
+                    <select
                         className="action-btn action-btn--secondary"
-                        onClick={() => downloadScheduleIcs(games, "league")}
+                        aria-label="Export schedule"
+                        value=""
+                        onChange={(event) => {
+                            if (event.target.value === "ics") downloadScheduleIcs(games, "league");
+                            if (event.target.value === "csv") downloadScheduleCsv(games);
+                        }}
                         disabled={games.length === 0}
                     >
-                        Export calendar (.ics)
-                    </button>
+                        <option value="" disabled>Export schedule</option>
+                        <option value="ics">Calendar (.ics)</option>
+                        <option value="csv">Spreadsheet (.csv)</option>
+                    </select>
                     <button
                         type="button"
                         className="action-btn action-btn--primary"

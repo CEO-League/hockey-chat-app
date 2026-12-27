@@ -8,6 +8,24 @@ export const CHANNEL_FEATURES = Object.freeze({
 });
 const GLOBAL_ROLES = new Set(['global_admin', 'global_moderator', 'global_read_only']);
 
+// Only role/grant names are returned; no credentials, users, or messages.
+export function permissionDifferences(config) {
+  if (!config?.grants) return [{ reason: 'missing_grants' }];
+  const differences = [];
+  const roles = new Set([...Object.keys(CHANNEL_GRANTS), ...Object.keys(config.grants)]);
+  for (const role of roles) {
+    if (GLOBAL_ROLES.has(role)) continue;
+    const expected = CHANNEL_GRANTS[role] ?? [];
+    const actual = config.grants[role] ?? [];
+    const missing = expected.filter(grant => !actual.includes(grant));
+    const extra = actual.filter(grant => !expected.includes(grant));
+    if (missing.length || extra.length || actual.length !== expected.length) {
+      differences.push({ role, expected, actual, missing, extra });
+    }
+  }
+  return differences;
+}
+
 export function configurationDifferences(config) {
   if (!config) return ['missing_channel_type'];
   const differences = Object.entries(CHANNEL_FEATURES)
@@ -30,6 +48,10 @@ export async function maintainConfiguration(stream, { repair = false, log = () =
   for (const name of [PRIVATE_TYPE, TEAM_TYPE]) {
     const current = channel_types[name];
     const differences = configurationDifferences(current);
+    const permissionDetails = permissionDifferences(current);
+    // Token issuance uses getChannelType; compare that view as well as the list.
+    const runtimeConfig = !repair && current
+      ? await stream.chat.getChannelType({ name }) : null;
     let repaired = false;
     if (repair && differences.length) {
       // Explicitly clear unexpected roles: upstream updates can merge the grants map.
@@ -52,7 +74,11 @@ export async function maintainConfiguration(stream, { repair = false, log = () =
       repaired = true;
       log({ event: 'chat_configuration_repair_verified', name, differences });
     }
-    channels.push({ name, differences, repaired, ok: repaired || differences.length === 0 });
+    channels.push({ name, differences, permissionDetails, repaired,
+      ...(runtimeConfig ? { runtimeDifferences: configurationDifferences(runtimeConfig),
+        runtimePermissionDetails: permissionDifferences(runtimeConfig) } : {}),
+      ok: repaired || (differences.length === 0
+        && (!runtimeConfig || configurationDifferences(runtimeConfig).length === 0)) });
   }
   return { ok: channels.every(channel => channel.ok), channels };
 }
