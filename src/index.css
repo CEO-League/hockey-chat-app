@@ -5146,7 +5146,7 @@ button {
 
 .admin-email-panel .form-field { margin: 0; }
 .admin-email-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.admin-email-recipients { display: grid; gap: 16px; }
+.admin-email-recipients { display: grid; grid-auto-rows: max-content; gap: 16px; }
 .admin-email-person { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; overflow-wrap: anywhere; }
 .admin-email-person input { flex-shrink: 0; margin-top: 4px; }
 .admin-email-person small { display: block; }
@@ -5160,7 +5160,7 @@ button {
 .admin-email-team-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; padding: 10px 12px; background: var(--ice-100); border-bottom: 1px solid var(--ice-200); }
 .admin-email-team-heading h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
 .admin-email-team-heading span { font-size: var(--text-xs); color: var(--steel-500); }
-.admin-email-team > .admin-email-person { padding-left: 12px; padding-right: 12px; }
+.admin-email-team-members > .admin-email-person { padding-left: 12px; padding-right: 12px; }
 
 /* Stream unread badge is visible before the lazy chat stylesheet loads. */
 .hockey-chat-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; padding: 2px 6px; margin-left: 7px; border-radius: 999px; background: var(--blue-600); color: white; font-size: 11px; font-weight: 700; }
@@ -5263,4 +5263,68 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .roster-button, .bulk-roster-fields input, .bulk-roster-fields select { transition: none; }
   .roster-button:not(:disabled):hover { transform: none; }
+}
+/* Admin email workspace */
+.admin-email-section-intro { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 28px 0 16px; }
+.admin-email-section-intro h3 { margin: 0 0 6px; color: var(--navy-900); }
+.admin-email-section-intro p { margin: 0; color: var(--steel-500); font-size: .9rem; }
+.admin-reminders-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.reminder-card { border-top: 4px solid var(--navy-900); }
+.reminder-card--saturday { border-top-color: #137c70; }
+.reminder-card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.reminder-card-header h3 { margin: 5px 0 0; font-size: 1.6rem; color: var(--navy-900); }
+.reminder-eyebrow { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--steel-500); }
+.reminder-badge { display: inline-flex; align-items: center; border-radius: 999px; background: var(--ice-100); color: var(--navy-900); padding: 4px 10px; font-size: .75rem; font-weight: 600; white-space: nowrap; }
+.reminder-badge--ready { background: #e3f4ed; color: #176345; }
+.reminder-badge--pending { background: #fff3d6; color: #85530a; }
+.reminder-description { font-size: .92rem; line-height: 1.6; margin: 16px 0 10px; }
+.reminder-schedule { color: var(--steel-500); font-size: .82rem; }
+.reminder-refresh { margin: 4px 0 16px; }
+.reminder-section { border-top: 1px solid var(--ice-200); padding: 16px 0; }
+.reminder-section > summary { display: flex; justify-content: space-between; gap: 8px; align-items: center; cursor: pointer; font-weight: 600; color: var(--navy-900); }
+.reminder-section > summary::after { content: '+'; margin-left: auto; font-size: 1.2rem; }
+.reminder-section[open] > summary::after { content: '\2212'; }
+.reminder-section form { margin-top: 20px; }
+.reminder-toggle { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 8px; background: var(--ice-100); }
+.reminder-toggle input { margin-top: 4px; }
+.reminder-toggle small { display: block; margin-top: 4px; color: var(--steel-500); }
+.reminder-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.reminder-form-grid input, .reminder-form-grid select { width: 100%; min-width: 0; }
+.reminder-help { font-size: .8rem; color: var(--steel-500); line-height: 1.6; margin: 10px 0; }
+.reminder-help code { color: var(--navy-900); font-size: .8rem; }
+.reminder-notice { background: #e3f4ed; color: #176345; padding: 12px; border-radius: 8px; font-size: .85rem; }
+.reminder-preview { border-top: 1px solid var(--ice-200); padding: 20px 0; }
+.reminder-section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.reminder-section-heading h4 { margin: 0; }
+.reminder-section-heading > span { font-size: .75rem; color: var(--steel-500); }
+.reminder-stats { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--ice-100); border: 1px solid var(--ice-200); border-radius: 10px; margin: 16px 0; padding: 14px 0; }
+.reminder-stats > div { display: grid; gap: 4px; text-align: center; }
+.reminder-stats > div + div { border-left: 1px solid var(--ice-200); }
+.reminder-stats strong { font-size: 1.4rem; color: var(--navy-900); }
+.reminder-stats span { font-size: .75rem; color: var(--steel-500); }
+.reminder-team { border: 1px solid var(--ice-200); border-radius: 8px; margin-top: 8px; overflow: hidden; }
+.reminder-team > summary { cursor: pointer; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: .85rem; }
+.reminder-team > summary::before { content: '\203A'; font-weight: 700; }
+.reminder-team[open] > summary::before { transform: rotate(90deg); }
+.reminder-team-name { font-weight: 600; margin-right: auto; overflow-wrap: anywhere; }
+.reminder-team-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; font-size: .75rem; }
+.reminder-team[open] > summary { background: var(--ice-100); }
+.reminder-team-body { padding: 12px; font-size: .83rem; overflow-wrap: anywhere; }
+.reminder-team-body > p:first-child { margin-top: 0; }
+.reminder-message { border-left: 3px solid var(--ice-200); padding: 8px 12px; margin-top: 12px; }
+.reminder-message p { white-space: pre-wrap; line-height: 1.65; margin-bottom: 0; }
+.reminder-warning { color: #85530a; background: #fff8e8; border-radius: 6px; padding: 10px; font-size: .8rem; }
+.reminder-empty { color: var(--steel-500); background: var(--ice-100); border-radius: 8px; padding: 16px; font-size: .85rem; }
+.reminder-activity { padding-bottom: 0; }
+.email-step { display: inline-flex; align-items: center; justify-content: center; background: var(--ice-100); color: var(--navy-900); width: 28px; height: 28px; border-radius: 50%; font-size: .85rem; margin-right: 8px; }
+.admin-email-team-members { max-height: 320px; overflow-y: auto; scrollbar-gutter: stable; }
+.admin-email-team-members:focus-visible { outline: 2px solid #137c70; outline-offset: -2px; }
+.admin-email-history > details { border-top: 1px solid var(--ice-200); }
+.admin-email-view summary:focus-visible { outline: 2px solid #137c70; outline-offset: 3px; }
+@media (max-width: 1100px) { .admin-reminders-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+    .admin-email-section-intro { align-items: flex-start; flex-direction: column; }
+    .reminder-form-grid { grid-template-columns: minmax(0, 1fr); }
+    .reminder-team > summary { gap: 8px; flex-wrap: wrap; }
+    .reminder-team-meta { justify-content: flex-start; }
 }

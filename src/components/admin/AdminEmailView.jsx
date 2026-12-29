@@ -180,14 +180,24 @@ export default function AdminEmailView({ userId, active }) {
 
     return <div className="page-view admin-email-view">
         <header className="page-header">
-            <h2>Email Members</h2>
-            <p className="page-subtitle">Send a message to team captains or choose individual league members.</p>
+            <h2>Emails &amp; RSVPs</h2>
+            <p className="page-subtitle">Manage weekly attendance reminders and send messages to your league.</p>
         </header>
-        <WeeklyGameReminders active={active} />
+        <section className="admin-email-section-intro" aria-labelledby="automatic-reminders-heading">
+            <div><h3 id="automatic-reminders-heading">Weekly RSVP reminders</h3><p>Two touchpoints for Sunday hockey. Customize each day independently.</p></div>
+            <span className="reminder-badge">All times in Denver</span>
+        </section>
+        <div className="admin-reminders-grid">
+            <WeeklyGameReminders active={active} day="friday" />
+            <WeeklyGameReminders active={active} day="saturday" />
+        </div>
+        <section className="admin-email-section-intro" aria-labelledby="manual-email-heading">
+            <div><h3 id="manual-email-heading">Send a one-time email</h3><p>Choose your recipients, write a message, and review before sending.</p></div>
+        </section>
         {loadError && <p className="form-error" role="alert">{loadError} <button type="button" className="action-btn action-btn--outline" onClick={() => setRevision((n) => n + 1)}>Retry</button></p>}
         <form onSubmit={send} className="admin-email-layout">
             <section className="content-card admin-email-card" aria-labelledby="email-recipients-heading">
-                <h3 id="email-recipients-heading">Recipients</h3>
+                <h3 id="email-recipients-heading"><span className="email-step">1</span> Choose recipients</h3>
                 <fieldset className="admin-email-panel" aria-labelledby="email-recipients-heading" disabled={loading || sending || Boolean(loadError)}>
                 {loading && <p role="status">Loading members...</p>}
                 <label className="form-field"><span>Search members</span><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name, email, or team" /></label>
@@ -208,18 +218,20 @@ export default function AdminEmailView({ userId, active }) {
                             <h3>{team.name}</h3>
                             <span>{team.members.filter((p) => selectedIds.has(p.id)).length} / {team.members.length} selected</span>
                         </header>
+                        <div className="admin-email-team-members" role="region" aria-label={`${team.name} recipients`} tabIndex={0}>
                         {!team.members.length && <p className="empty-state">No players assigned to this team.</p>}
                         {team.members.map((p) => <label className="admin-email-person" key={p.id}>
                             <input type="checkbox" checked={selectedIds.has(p.id)} disabled={!hasEmail(p)} onChange={() => toggle(p.id)} />
                             <span><strong>{p.full_name || "Unnamed member"}{captainIds.has(p.id) ? " · Captain" : ""}</strong><small>{p.email || "No email address"}{!hasEmail(p) && p.email ? " · Invalid email" : ""}</small></span>
                         </label>)}
+                        </div>
                     </section>)}
                     {!loading && !loadError && !groupedRecipients.length && <p className="empty-state">No matching members.</p>}
                 </div>
                 </fieldset>
             </section>
             <section className="content-card admin-email-card" aria-labelledby="email-message-heading">
-                <h3 id="email-message-heading">Message</h3>
+                <h3 id="email-message-heading"><span className="email-step">2</span> Write your message</h3>
                 <fieldset className="admin-email-panel" aria-labelledby="email-message-heading" disabled={sending}>
                 <label className="form-field"><span>Subject</span><input required maxLength={200} value={subject} onChange={(e) => setSubject(e.target.value)} /></label>
                 <label className="form-field"><span>Message</span><textarea required rows={10} maxLength={10000} value={message} onChange={(e) => setMessage(e.target.value)} /></label>

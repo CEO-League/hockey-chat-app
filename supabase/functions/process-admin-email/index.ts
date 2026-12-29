@@ -12,8 +12,8 @@ Deno.serve(async (req) => {
   // The weekly cron only queues reminders. The existing worker drains them.
   let payload;
   try { payload = JSON.parse((await req.text()) || "{}"); } catch { return Response.json({ error: "Invalid JSON." }, { status: 400 }); }
-  if (payload?.action === "weekly-reminders") {
-    const { data, error } = await db.rpc("enqueue_weekly_game_reminders", { p_sender: Deno.env.get("ADMIN_EMAIL_FROM") ?? "" });
+  if (payload?.action === "weekly-reminders" || payload?.action === "saturday-reminders") {
+    const { data, error } = await db.rpc(payload.action === "saturday-reminders" ? "enqueue_saturday_game_reminders" : "enqueue_weekly_game_reminders", { p_sender: Deno.env.get("ADMIN_EMAIL_FROM") ?? "" });
     if (error) return Response.json({ error: "Could not queue weekly reminders." }, { status: 503 });
     return Response.json(data, { status: data?.status === "blocked" ? 503 : 200 });
   }

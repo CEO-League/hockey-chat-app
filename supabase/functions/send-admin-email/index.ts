@@ -25,13 +25,13 @@ Deno.serve(async (req) => {
     let payload;
     try { payload = await req.json(); } catch { return json({ error: "Invalid JSON request." }, 400); }
     if (!payload || typeof payload !== "object") return json({ error: "Invalid request." }, 400);
-    if (payload.action === "reminder-status") {
-      const { data, error } = await db.rpc("weekly_game_reminder_status");
+    if (payload.action === "reminder-status" || payload.action === "saturday-reminder-status") {
+      const { data, error } = await db.rpc(payload.action === "saturday-reminder-status" ? "saturday_game_reminder_status" : "weekly_game_reminder_status");
       if (error) return json({ error: "Weekly reminders are unavailable. Check the reminder migration." }, 503);
       return json(data);
     }
-    if (payload.action === "reminder-save") {
-      const { data, error } = await db.rpc("save_weekly_game_reminder_settings", { p_settings: payload.settings, p_actor: user.id });
+    if (payload.action === "reminder-save" || payload.action === "saturday-reminder-save") {
+      const { data, error } = await db.rpc(payload.action === "saturday-reminder-save" ? "save_saturday_game_reminder_settings" : "save_weekly_game_reminder_settings", { p_settings: payload.settings, p_actor: user.id });
       if (error) return json({ error: "Could not save. Use a start hour from 0-20, a team gap of 5-180 minutes, and include {{games}} in the message. Only {{team_name}} and {{games}} placeholders are supported." }, 400);
       return json({ settings: data });
     }
@@ -42,6 +42,7 @@ Deno.serve(async (req) => {
       if (error) throw error;
       return json({ batches: data });
     }
+    if (payload.action != null) return json({ error: "Unknown email action. Refresh the app and try again." }, 400);
     if (!Array.isArray(payload.recipients) || !payload.recipients.every((email: unknown) => typeof email === "string")
         || typeof payload.subject !== "string" || typeof payload.message !== "string"
         || typeof payload.requestId !== "string" || !uuid.test(payload.requestId)) return json({ error: "Invalid email fields." }, 400);
